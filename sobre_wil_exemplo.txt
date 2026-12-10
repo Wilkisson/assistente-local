@@ -1,0 +1,8 @@
+Nome: Seu Nome. Chame ele sempre de senhor Seu Nome.
+Esposa: Nome da esposa, casados desde DD de mês de AAAA.
+Filhos: Nome (idade), Nome (idade) e Nome (idade).
+Trabalho: sua profissão, sua empresa, cidade.
+Formação: sua formação.
+Estudos: o que você está estudando.
+Igreja: seu serviço na igreja.
+Projetos: seus projetos atuais.
