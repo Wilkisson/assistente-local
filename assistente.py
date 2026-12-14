@@ -1,12 +1,13 @@
 """
-Assistente local da Criativuz - v3 (conversa por texto, com memória)
+Assistente local da Criativuz - v5 (rápido, modelo 1b + resposta aos poucos)
 Roda na sua máquina com Ollama + modelo local.
-Agora ele salva a conversa em memoria.json, na mesma pasta,
-e lembra do que vocês conversaram quando abrir de novo.
+Agora usa o modelo menor llama3.2:1b, responde em frases curtas
+e mostra a resposta palavra por palavra, sem esperar tudo ficar pronto.
+Salva a conversa em memoria.json e lê os fatos fixos em sobre_wil.txt.
 
 Como usar:
   1. Instale o Ollama em https://ollama.com
-  2. No terminal: ollama pull llama3.2:3b
+  2. No PowerShell: ollama pull llama3.2:1b
   3. Instale a biblioteca: pip install requests
   4. Rode: python assistente.py
   5. Para sair, digite: sair
@@ -19,7 +20,7 @@ import requests
 
 # Endereço do Ollama na sua máquina
 URL = "http://localhost:11434/api/chat"
-MODELO = "llama3.2:3b"
+MODELO = "llama3.2:1b"
 ARQUIVO_MEMORIA = "memoria.json"
 ARQUIVO_FATOS = "sobre_wil.txt"
 
@@ -39,6 +40,7 @@ _FATOS = carregar_fatos()
 SYSTEM_PROMPT = (
     "Você é um assistente pessoal local, que roda na máquina do Wilkisson. "
     "Responda em português, de forma simples, direta e calorosa. "
+    "Responda de forma curta, em poucas frases, sem enrolar. "
     "Chame ele de senhor Wil. Ajude com estudos, Criativuz, igreja e dia a dia."
 )
 if _FATOS:
@@ -93,25 +95,44 @@ while True:
 
     MENSAGENS.append({"role": "user", "content": pergunta})
 
+    print("\nAssistente: ", end="", flush=True)
+    texto = ""
+    deu_erro = False
     try:
-        resposta = requests.post(
+        # stream=True: a resposta chega aos poucos, palavra por palavra
+        with requests.post(
             URL,
-            json={"model": MODELO, "messages": MENSAGENS, "stream": False, "options": {"num_predict": 400}},
+            json={"model": MODELO, "messages": MENSAGENS, "stream": True, "options": {"num_predict": 250}},
             timeout=300,
-        )
-        resposta.raise_for_status()
-        texto = resposta.json()["message"]["content"]
+            stream=True,
+        ) as resposta:
+            resposta.raise_for_status()
+            for linha in resposta.iter_lines():
+                if not linha:
+                    continue
+                try:
+                    parte = json.loads(linha.decode("utf-8"))
+                except Exception:
+                    continue
+                pedaco = parte.get("message", {}).get("content", "")
+                if pedaco:
+                    texto += pedaco
+                    print(pedaco, end="", flush=True)
     except requests.exceptions.ConnectionError:
         texto = (
             "Não consegui falar com o Ollama. "
             "Veja se o Ollama está aberto e se o modelo já foi baixado com: "
-            "ollama pull llama3.2:3b"
+            "ollama pull llama3.2:1b"
         )
+        print(texto, end="", flush=True)
+        deu_erro = True
     except Exception as erro:
         texto = f"Deu um erro: {erro}"
+        print(texto, end="", flush=True)
+        deu_erro = True
 
-    print(f"\nAssistente: {texto}\n")
-    if not texto.startswith("Deu um erro"):
+    print("\n")
+    if not deu_erro and texto:
         MENSAGENS.append({"role": "assistant", "content": texto})
         salvar_memoria(MENSAGENS)
     else:

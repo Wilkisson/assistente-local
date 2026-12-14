@@ -1,16 +1,19 @@
 """
-Assistente local - v3 com janela (Tkinter) e memória
+Assistente local - v5 com janela (Tkinter), memória e resposta rápida
 A mesma IA do assistente.py, mas numa janelinha de chat,
-sem precisar ficar no PowerShell. Agora salva a conversa
+sem precisar ficar no PowerShell. Agora usa o modelo menor
+llama3.2:1b, respostas curtas e mostra a resposta palavra por
+palavra, sem esperar tudo ficar pronto. Salva a conversa
 em memoria.json e lembra dela quando abrir de novo.
 
 Como usar:
   1. Coloque este arquivo na mesma pasta do assistente.py
      (no seu caso: E:\\projetos\\assistente-local)
-  2. Deixe o Ollama aberto (ele já está instalado)
-  3. No PowerShell, dentro da pasta, rode:
+  2. Baixe o modelo menor no PowerShell: ollama pull llama3.2:1b
+  3. Deixe o Ollama aberto (ele já está instalado)
+  4. No PowerShell, dentro da pasta, rode:
        python assistente_janela.py
-  4. Digite na caixinha embaixo e clique em Enviar
+  5. Digite na caixinha embaixo e clique em Enviar
      (ou aperte Enter). Para fechar, clique no X da janela.
 
 O Tkinter já vem com o Python, não precisa instalar nada.
@@ -25,7 +28,7 @@ from tkinter import scrolledtext
 import requests
 
 URL = "http://localhost:11434/api/chat"
-MODELO = "llama3.2:3b"
+MODELO = "llama3.2:1b"
 ARQUIVO_MEMORIA = "memoria.json"
 ARQUIVO_FATOS = "sobre_wil.txt"
 
@@ -44,6 +47,7 @@ _FATOS = carregar_fatos()
 SYSTEM_PROMPT = (
     "Você é um assistente pessoal local, que roda na máquina do Wilkisson. "
     "Responda em português, de forma simples, direta e calorosa. "
+    "Responda de forma curta, em poucas frases, sem enrolar. "
     "Chame ele de senhor Wil. Ajude com estudos, Criativuz, igreja e dia a dia."
 )
 if _FATOS:
@@ -76,33 +80,6 @@ def salvar_memoria(mensagens):
 
 
 MENSAGENS = carregar_memoria()
-
-
-def perguntar_ao_ollama(pergunta):
-    """Manda a pergunta para o Ollama e devolve a resposta em texto."""
-    MENSAGENS.append({"role": "user", "content": pergunta})
-    try:
-        resposta = requests.post(
-            URL,
-            json={"model": MODELO, "messages": MENSAGENS, "stream": False, "options": {"num_predict": 400}},
-            timeout=300,
-        )
-        resposta.raise_for_status()
-        texto = resposta.json()["message"]["content"]
-    except requests.exceptions.ConnectionError:
-        texto = (
-            "Não consegui falar com o Ollama, senhor Wil. "
-            "Veja se o Ollama está aberto e se o modelo já foi baixado com: "
-            "ollama pull llama3.2:3b"
-        )
-    except Exception as erro:
-        texto = f"Deu um erro: {erro}"
-        # Erro não entra na memória: tira a pergunta que falhou da lista
-        MENSAGENS.pop()
-        return texto
-    MENSAGENS.append({"role": "assistant", "content": texto})
-    salvar_memoria(MENSAGENS)
-    return texto
 
 
 # --- Janela ---
@@ -139,11 +116,56 @@ def mostrar(texto):
     caixa_texto.config(state=tk.DISABLED)
 
 
-def receber_resposta(texto):
-    mostrar(f"Assistente: {texto}\n\n")
-    status.config(text="")
-    botao_enviar.config(state=tk.NORMAL)
-    campo_pergunta.focus()
+def perguntar_ao_ollama(pergunta):
+    """Manda a pergunta para o Ollama e mostra a resposta aos poucos."""
+    MENSAGENS.append({"role": "user", "content": pergunta})
+    janela.after(0, lambda: mostrar("Assistente: "))
+    texto = ""
+    deu_erro = False
+    try:
+        # stream=True: a resposta chega aos poucos, palavra por palavra
+        with requests.post(
+            URL,
+            json={"model": MODELO, "messages": MENSAGENS, "stream": True, "options": {"num_predict": 250}},
+            timeout=300,
+            stream=True,
+        ) as resposta:
+            resposta.raise_for_status()
+            for linha in resposta.iter_lines():
+                if not linha:
+                    continue
+                try:
+                    parte = json.loads(linha.decode("utf-8"))
+                except Exception:
+                    continue
+                pedaco = parte.get("message", {}).get("content", "")
+                if pedaco:
+                    texto += pedaco
+                    # Mostra o pedaço na janela, sem travar ela
+                    janela.after(0, lambda p=pedaco: mostrar(p))
+    except requests.exceptions.ConnectionError:
+        texto = (
+            "Não consegui falar com o Ollama, senhor Wil. "
+            "Veja se o Ollama está aberto e se o modelo já foi baixado com: "
+            "ollama pull llama3.2:1b"
+        )
+        deu_erro = True
+        janela.after(0, lambda: mostrar(texto))
+    except Exception as erro:
+        texto = f"Deu um erro: {erro}"
+        deu_erro = True
+        janela.after(0, lambda: mostrar(texto))
+
+    janela.after(0, lambda: mostrar("\n\n"))
+    janela.after(0, lambda: status.config(text=""))
+    janela.after(0, lambda: botao_enviar.config(state=tk.NORMAL))
+    janela.after(0, lambda: campo_pergunta.focus())
+    if not deu_erro and texto:
+        MENSAGENS.append({"role": "assistant", "content": texto})
+        salvar_memoria(MENSAGENS)
+    else:
+        # Erro não entra na memória: tira a pergunta que falhou da lista
+        MENSAGENS.pop()
 
 
 def enviar():
@@ -152,15 +174,11 @@ def enviar():
         return
     campo_pergunta.delete(0, tk.END)
     mostrar(f"Você: {pergunta}\n\n")
-    status.config(text="Pensando...")
+    status.config(text="Respondendo...")
     botao_enviar.config(state=tk.DISABLED)
 
     # Pergunta em outra thread para a janela não travar
-    def trabalhar():
-        texto = perguntar_ao_ollama(pergunta)
-        janela.after(0, lambda: receber_resposta(texto))
-
-    threading.Thread(target=trabalhar, daemon=True).start()
+    threading.Thread(target=lambda: perguntar_ao_ollama(pergunta), daemon=True).start()
 
 
 botao_enviar.config(command=enviar)
