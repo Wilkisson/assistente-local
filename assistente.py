@@ -1,5 +1,5 @@
 """
-Assistente local da Criativuz - v5 (rápido, modelo 1b + resposta aos poucos)
+Assistente local da Criativuz - v6 (rápido, modelo 1b + resposta aos poucos)
 Roda na sua máquina com Ollama + modelo local.
 Agora usa o modelo menor llama3.2:1b, responde em frases curtas
 e mostra a resposta palavra por palavra, sem esperar tudo ficar pronto.
@@ -38,7 +38,8 @@ def carregar_fatos():
 # Personalidade do assistente - mude aqui se quiser
 _FATOS = carregar_fatos()
 SYSTEM_PROMPT = (
-    "Você é um assistente pessoal local, que roda na máquina do Wilkisson. "
+    "Você é a Sky, assistente pessoal local do Wilkisson, que roda na máquina dele. "
+    "Seu nome é uma homenagem à cachorrinha Sky, do senhor Wil. "
     "Responda em português, de forma simples, direta e calorosa. "
     "Responda de forma curta, em poucas frases, sem enrolar. "
     "Chame ele de senhor Wil. Ajude com estudos, Criativuz, igreja e dia a dia."
@@ -77,7 +78,7 @@ def salvar_memoria(mensagens):
 
 MENSAGENS = carregar_memoria()
 
-print("Assistente local ligado. Digite 'sair' para encerrar.")
+print("Sky ligada. Digite 'sair' para encerrar.")
 if len(MENSAGENS) > 1:
     print("Lembrei da nossa conversa anterior.\n")
 else:
@@ -87,7 +88,7 @@ while True:
     pergunta = input("Você: ").strip()
 
     if pergunta.lower() in ("sair", "exit", "quit"):
-        print("Assistente: Até mais, senhor Wil!")
+        print("Sky: Até mais, senhor Wil!")
         break
 
     if not pergunta:
@@ -95,7 +96,7 @@ while True:
 
     MENSAGENS.append({"role": "user", "content": pergunta})
 
-    print("\nAssistente: ", end="", flush=True)
+    print("\nSky: ", end="", flush=True)
     texto = ""
     deu_erro = False
     try:

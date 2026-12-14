@@ -1,5 +1,5 @@
 """
-Assistente local - v5 com janela (Tkinter), memória e resposta rápida
+Assistente local - v6 com janela (Tkinter), memória e resposta rápida
 A mesma IA do assistente.py, mas numa janelinha de chat,
 sem precisar ficar no PowerShell. Agora usa o modelo menor
 llama3.2:1b, respostas curtas e mostra a resposta palavra por
@@ -45,7 +45,8 @@ def carregar_fatos():
 
 _FATOS = carregar_fatos()
 SYSTEM_PROMPT = (
-    "Você é um assistente pessoal local, que roda na máquina do Wilkisson. "
+    "Você é a Sky, assistente pessoal local do Wilkisson, que roda na máquina dele. "
+    "Seu nome é uma homenagem à cachorrinha Sky, do senhor Wil. "
     "Responda em português, de forma simples, direta e calorosa. "
     "Responda de forma curta, em poucas frases, sem enrolar. "
     "Chame ele de senhor Wil. Ajude com estudos, Criativuz, igreja e dia a dia."
@@ -84,27 +85,35 @@ MENSAGENS = carregar_memoria()
 
 # --- Janela ---
 janela = tk.Tk()
-janela.title("Assistente local - senhor Wil")
-janela.geometry("420x560")
+janela.title("Sky - Assistente local do senhor Wil")
+janela.geometry("480x560")
+janela.minsize(380, 480)
+janela.configure(bg="#f4f6f8")
+
+cabecalho = tk.Frame(janela, bg="#1e3a5f")
+cabecalho.pack(fill=tk.X)
+tk.Label(cabecalho, text="Sky", font=("Segoe UI", 18, "bold"), bg="#1e3a5f", fg="white").pack(anchor="w", padx=14, pady=(10, 0))
+tk.Label(cabecalho, text="Assistente local do senhor Wil  •  Criativuz", font=("Segoe UI", 9), bg="#1e3a5f", fg="#cfe0f1").pack(anchor="w", padx=14, pady=(0, 10))
+
+# Caixa de escrever embaixo, empacotada primeiro para nunca sumir da janela
+quadro = tk.Frame(janela, bg="#f4f6f8")
+quadro.pack(side=tk.BOTTOM, fill=tk.X, padx=8, pady=8)
+
+status = tk.Label(janela, text="", font=("Segoe UI", 9), fg="#555555", bg="#f4f6f8")
+status.pack(side=tk.BOTTOM)
 
 caixa_texto = scrolledtext.ScrolledText(
-    janela, wrap=tk.WORD, font=("Arial", 11), state=tk.DISABLED,
+    janela, wrap=tk.WORD, font=("Segoe UI", 11), state=tk.DISABLED, bg="white", fg="#222222", padx=10, pady=10,
 )
 caixa_texto.pack(fill=tk.BOTH, expand=True, padx=8, pady=8)
 
-status = tk.Label(janela, text="", font=("Arial", 9), fg="#555555")
-status.pack()
-
-quadro = tk.Frame(janela)
-quadro.pack(fill=tk.X, padx=8, pady=8)
-
-campo_pergunta = tk.Entry(quadro, font=("Arial", 11))
+campo_pergunta = tk.Entry(quadro, font=("Segoe UI", 11))
 campo_pergunta.pack(side=tk.LEFT, fill=tk.X, expand=True)
 campo_pergunta.focus()
 
 botao_enviar = tk.Button(
-    quadro, text="Enviar", font=("Arial", 11, "bold"),
-    bg="#1e3a5f", fg="white",
+    quadro, text="Enviar", font=("Segoe UI", 11, "bold"),
+    bg="#c0392b", fg="white", activebackground="#a93226", activeforeground="white", relief=tk.FLAT, padx=14, pady=4,
 )
 botao_enviar.pack(side=tk.RIGHT, padx=(6, 0))
 
@@ -119,7 +128,7 @@ def mostrar(texto):
 def perguntar_ao_ollama(pergunta):
     """Manda a pergunta para o Ollama e mostra a resposta aos poucos."""
     MENSAGENS.append({"role": "user", "content": pergunta})
-    janela.after(0, lambda: mostrar("Assistente: "))
+    janela.after(0, lambda: mostrar("Sky: "))
     texto = ""
     deu_erro = False
     try:
@@ -185,8 +194,8 @@ botao_enviar.config(command=enviar)
 campo_pergunta.bind("<Return>", lambda _evento: enviar())
 
 if len(MENSAGENS) > 1:
-    mostrar("Assistente: Oi, senhor Wil! Lembrei da nossa conversa anterior. O que precisa hoje?\n\n")
+    mostrar("Sky: Oi, senhor Wil! Sou a Sky. Lembrei da nossa conversa anterior. O que precisa hoje?\n\n")
 else:
-    mostrar("Assistente: Oi, senhor Wil! Sou seu assistente local. O que precisa hoje?\n\n")
+    mostrar("Sky: Oi, senhor Wil! Sou a Sky, sua assistente local. O que precisa hoje?\n\n")
 
 janela.mainloop()

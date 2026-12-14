@@ -1,4 +1,6 @@
-# Assistente local - Criativuz
+# Sky - Assistente local do senhor Wil
+
+### Assistente local - Criativuz
 
 Assistente de IA que roda na sua própria máquina, sem depender de site externo.
 Conversa por texto no terminal ou numa janela de chat, em português.
@@ -120,3 +122,12 @@ iguais. Para voltar ao modelo maior `3b`, troque o `MODELO` no código.
 ## Autor
 
 Wilkisson, designer gráfico em transição para o desenvolvimento de software.
+
+
+## Novidade da v6 - Sky
+
+A assistente ganhou nome: **Sky**, em homenagem à cachorrinha do senhor Wil.
+A janela ficou mais bonita, com cabeçalho azul, nome Sky em destaque,
+botão Enviar vermelho nas cores da Criativuz e fonte Segoe UI.
+O modelo continua o rápido `llama3.2:1b`, com resposta palavra por palavra,
+memória da conversa e memória fixa.
