@@ -19,16 +19,19 @@ na Criativuz, na igreja e no dia a dia.
 
 - Windows com Python instalado
 - Ollama instalado em https://ollama.com
-- Cerca de 2 GB livres para o modelo `llama3.2:3b`
+- Cerca de 2 GB livres para o modelo `llama3.2:3b`, ou 1,3 GB para o modelo rápido `llama3.2:1b`
 
 ## Passo 1 - Instalar o Ollama
 
 1. Baixe em https://ollama.com e instale.
-2. Abra o terminal (PowerShell) e baixe o modelo:
+2. Abra o terminal (PowerShell) e baixe o modelo rápido:
 
 ```bash
-ollama pull llama3.2:3b
+ollama pull llama3.2:1b
 ```
+
+O modelo `1b` é menor e mais rápido que o `3b`, com respostas mais simples.
+Para o modelo maior, use `ollama pull llama3.2:3b`.
 
 3. Teste o modelo direto no Ollama:
 
@@ -99,6 +102,13 @@ tem dados pessoais.
 - `json`: salvar e carregar dados em arquivo
 - Tkinter: janela de chat com botões e caixa de texto
 - Git e GitHub: versionamento do projeto
+
+## Novidade da v5 - resposta rápida
+
+A v5 usa o modelo menor `llama3.2:1b`, respostas curtas (no máximo 250 tokens)
+e mostra a resposta palavra por palavra, enquanto ela é gerada, em vez de
+esperar tudo ficar pronto. A memória da conversa e os fatos fixos continuam
+iguais. Para voltar ao modelo maior `3b`, troque o `MODELO` no código.
 
 ## Próximos passos
 
