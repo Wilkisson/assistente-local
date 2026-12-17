@@ -131,3 +131,10 @@ A janela ficou mais bonita, com cabeçalho azul, nome Sky em destaque,
 botão Enviar vermelho nas cores da Criativuz e fonte Segoe UI.
 O modelo continua o rápido `llama3.2:1b`, com resposta palavra por palavra,
 memória da conversa e memória fixa.
+
+## Novidade da v7 - abrir clicando
+
+Agora a Sky abre com dois cliques no arquivo `Sky.bat`, sem precisar
+abrir o PowerShell toda vez. O `Sky.bat` entra na pasta do projeto e
+abre a janela de chat direto. Para deixar ainda mais fácil, crie um
+atalho dele na área de trabalho.
