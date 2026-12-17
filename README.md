@@ -138,3 +138,11 @@ Agora a Sky abre com dois cliques no arquivo `Sky.bat`, sem precisar
 abrir o PowerShell toda vez. O `Sky.bat` entra na pasta do projeto e
 abre a janela de chat direto. Para deixar ainda mais fácil, crie um
 atalho dele na área de trabalho.
+
+## Novidade da v8 - português e feminino
+
+A Sky agora responde somente em português brasileiro, sem misturar
+palavras em inglês, em frases curtas (no máximo três) e falando de
+si mesma sempre no feminino: pronta, feliz, ansiosa. A resposta
+ficou um pouco mais curta e focada, e o título da janela mostra
+"Sky v8" para identificar a versão.

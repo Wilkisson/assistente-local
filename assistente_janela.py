@@ -1,5 +1,6 @@
 """
-Assistente local - v6 com janela (Tkinter), memória e resposta rápida
+Assistente local - v8 com janela (Tkinter), memória e resposta rápida
+v8: português brasileiro, frases curtas e Sky falando no feminino.
 A mesma IA do assistente.py, mas numa janelinha de chat,
 sem precisar ficar no PowerShell. Agora usa o modelo menor
 llama3.2:1b, respostas curtas e mostra a resposta palavra por
@@ -47,8 +48,10 @@ _FATOS = carregar_fatos()
 SYSTEM_PROMPT = (
     "Você é a Sky, assistente pessoal local do Wilkisson, que roda na máquina dele. "
     "Seu nome é uma homenagem à cachorrinha Sky, do senhor Wil. "
-    "Responda em português, de forma simples, direta e calorosa. "
-    "Responda de forma curta, em poucas frases, sem enrolar. "
+    "Responda somente em português brasileiro. Nunca use palavras em inglês. "
+    "Fale de você mesma sempre no feminino: pronta, feliz, ansiosa. "
+    "Responda de forma simples, direta e calorosa, em no máximo três frases curtas. "
+    "Não repita palavras nem ideias na mesma resposta. "
     "Chame ele de senhor Wil. Ajude com estudos, Criativuz, igreja e dia a dia."
 )
 if _FATOS:
@@ -85,7 +88,7 @@ MENSAGENS = carregar_memoria()
 
 # --- Janela ---
 janela = tk.Tk()
-janela.title("Sky - Assistente local do senhor Wil")
+janela.title("Sky v8 - Assistente local do senhor Wil")
 janela.geometry("480x560")
 janela.minsize(380, 480)
 janela.configure(bg="#f4f6f8")
@@ -135,7 +138,7 @@ def perguntar_ao_ollama(pergunta):
         # stream=True: a resposta chega aos poucos, palavra por palavra
         with requests.post(
             URL,
-            json={"model": MODELO, "messages": MENSAGENS, "stream": True, "options": {"num_predict": 250}},
+            json={"model": MODELO, "messages": MENSAGENS, "stream": True, "options": {"num_predict": 160, "temperature": 0.6}},
             timeout=300,
             stream=True,
         ) as resposta:
